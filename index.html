@@ -184,7 +184,7 @@ body.focus .app{display:block;height:100%}
 const $=s=>document.querySelector(s);
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=180/16;x.fillStyle='#1e5c3d';x.fillRect(0,0,180,180);for(let r=0;r<16;r++)for(let k=0;k<16;k++)if((r+k)&1){x.fillStyle='#22663f';x.fillRect(k*u,r*u,u,u)}x.fillStyle='#2a6f9c';x.fillRect(0,7*u,180,2*u);x.fillStyle='#3d7fe0';x.fillRect(2*u,10.5*u,3.2*u,3.2*u);x.fillStyle='#d9534f';x.fillRect(10.8*u,2.3*u,3.2*u,3.2*u);x.strokeStyle='#ffd84a';x.lineWidth=u*.9;x.beginPath();x.arc(8*u,8*u,4.2*u,0,7);x.stroke();x.fillStyle='#ffd84a';x.beginPath();x.arc(8*u,8*u,1.1*u,0,7);x.fill();const l=document.getElementById('appIcon');if(l&&location.hostname.endsWith('github.io'))l.href=c.toDataURL('image/png')}catch(e){}
 const COLS=18,ROWS=32,RIV=15,OWN=17,K=38.75/47.9;
-const VER='v8';
+const VER='v9';
 const chkUpd=()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!running){let k='';try{k=sessionStorage.getItem('ec-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('ec-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})};
 const TY={
   tropa:{n:'Tropa',c:'#3d8bfd',i:'<path d="M19 3h2v2L10 16l-2-2z"/><path d="M6 13l5 5M4 20l3.5-3.5"/>'},
@@ -209,39 +209,50 @@ const CAT=[
   {t:'tropa',w:1,txt:L=>`Rango entre tu torre ${iz(L,'a')} y el rey`,p:P(6.5,25.5)},
   {t:'tropa',w:2,txt:L=>`Mini tanque delante de tu torre ${iz(L,'a')}`,p:P(3.5,22.5)},
   {t:'tropa',w:2,txt:L=>`Tropa al puente ${iz(L,'o')}`,p:P(3.5,17.5)},
+  {t:'tropa',w:2,txt:L=>`Tropa cerca del puente ${iz(L,'o')}`,p:P(4.5,18.5)},
+  {t:'tropa',w:1,txt:L=>`Tropa al lado del edificio`,p:P(10.5,21.5)},
   {t:'tropa',w:1,txt:L=>`Tanque detrás del rey, esquina ${iz(L,'a')}`,p:P(6.5,31.5)},
   {t:'tropa',w:2,txt:L=>`Ciclo encima de lo que cruza tu puente ${iz(L,'o')}`,p:P(3.5,19.5)},
   {t:'tropa',w:2,txt:L=>`Ciclo al centro: desvía lo del carril ${iz(L,'o')}`,p:P(7.5,20.5)},
-  {t:'hechizo',w:3,txt:L=>`Hechizo a la torre ${iz(L,'a')} rival`,p:P(3.5,6.5)},
+  {t:'hechizo',w:6,txt:L=>`Hechizo a la torre ${iz(L,'a')} rival`,p:P(3.5,6.5)},
   {t:'hechizo',w:3,mv:1,txt:L=>`Hechizo a la tropa rival, carril ${iz(L,'o')}`,p:P(3.5,9.5)},
   {t:'hechizo',w:2,txt:L=>`Hechizo al grupo en el puente ${iz(L,'o')} rival`,p:P(3.5,13.5)},
   {t:'hechizo',w:2,txt:L=>`Hechizo a lo que cruzó tu puente ${iz(L,'o')}`,p:P(3.5,18.5)},
-  {t:'hechizo',w:2,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.8)},
+  {t:'hechizo',w:3,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.8)},
   {t:'hechizo',w:1,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,3.5)},
   {t:'hechizo',w:1,txt:L=>`Hechizo delante de tu torre ${iz(L,'a')}`,p:P(3.5,22)}
 ];
 /* Jugadas seguidas (2 a 4 cartas). x>9 = el otro carril */
 const COMBO=[
   {w:3,txt:L=>`Edificio al centro y contra por la ${iz(L,'a')}`,st:[['edificio',9,21,1],['tropa',3.5,17.5]]},
+  {w:3,txt:()=>'Edificio al centro y tropa debajo',st:[['edificio',9,21,1],['tropa',8.5,23.5]]},
+  {w:3,txt:()=>'Edificio al centro y tropa al lado',st:[['edificio',9,21,1],['tropa',10.5,21.5]]},
+  {w:2,txt:()=>'Edificio, distracción y rango',st:[['edificio',9,22,1],['tropa',7.5,20.5],['tropa',6.5,25.5]]},
+  {w:2,txt:()=>'Edificio al centro y rango a los dos lados',st:[['edificio',9,22,1],['tropa',6.5,25.5],['tropa',11.5,25.5]]},
+  {w:3,txt:()=>'Distracción y hechizo encima',st:[['tropa',7.5,20.5],['hechizo',4.5,19.5]]},
   {w:2,txt:L=>`Ciclo al puente ${iz(L,'o')} y edificio al centro`,st:[['tropa',3.5,19.5],['edificio',9,21,1]]},
   {w:2,txt:L=>`Mini tanque delante y rango detrás (${iz(L,'a')})`,st:[['tropa',3.5,22.5],['tropa',3.5,27.5]]},
+  {w:4,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
+  {w:3,txt:L=>`Tropa cerca del puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',4.5,18.5],['hechizo',3.5,6.5]]},
+  {w:3,txt:L=>`Tanque atrás, apoyo y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',6.5,31.5],['tropa',4.5,18.5],['hechizo',3.5,6.5]]},
+  {w:3,txt:L=>`Rango tras tu torre y tropa al puente (${iz(L,'a')})`,st:[['tropa',3.5,27.5],['tropa',3.5,17.5]]},
+  {w:3,txt:L=>`Defiende, contra y hechizo a la torre (${iz(L,'a')})`,st:[['edificio',9,21,1],['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
   {w:2,txt:L=>`Hechizo en tu puente ${iz(L,'o')} y entra por él`,st:[['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
-  {w:2,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
-  {w:2,txt:()=>'Split: tropa en los dos puentes',st:[['tropa',3.5,17.5],['tropa',14.5,17.5]]},
+  {w:2,txt:L=>`Tropa cerca del puente y hechizo a torre y rey (${iz(L,'a')})`,st:[['tropa',4.5,18.5],['hechizo',6.2,4.8]]},
   {w:2,txt:L=>`Tropa al puente y hechizo tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,3.5]]},
-  {w:2,txt:L=>`Edificio, hechizo y contra al otro lado`,st:[['edificio',8,21],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
+  {w:2,txt:()=>'Split: tropa en los dos puentes',st:[['tropa',3.5,17.5],['tropa',14.5,17.5]]},
+  {w:2,txt:()=>'Edificio, hechizo y contra al otro lado',st:[['edificio',8,21],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
   {w:2,txt:L=>`Rango, hechizo y contra (${iz(L,'a')})`,st:[['tropa',8.5,25.5],['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
-  {w:1.5,txt:L=>`Ciclo tras el rey, edificio y hechizo (${iz(L,'a')})`,st:[['tropa',6.5,31.5],['edificio',9,21,1],['hechizo',3.5,18.5]]},
-  {w:1.5,txt:L=>`Defensa completa y contra al otro lado`,st:[['edificio',8,21],['tropa',3.5,19.5],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
-  {w:1,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,17.5],['tropa',14.5,17.5],['hechizo',3.5,6.5],['hechizo',14.5,6.5]]}
+  {w:1.5,txt:()=>'Defensa completa y contra al otro lado',st:[['edificio',8,21],['tropa',3.5,19.5],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
+  {w:1.5,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,17.5],['tropa',14.5,17.5],['hechizo',3.5,6.5],['hechizo',14.5,6.5]]}
 ];
 const mir=(q,L,sym)=>L||sym?q:{x:18-q.x,y:q.y};
 let bag=[];
-const nextSide=()=>{if(!bag.length){bag=['L','L','L','L','R','R'];for(let i=5;i>0;i--){const j=ri(0,i);[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
+const nextSide=()=>{if(!bag.length){bag=['L','L','L','R'];for(let i=bag.length-1;i>0;i--){const j=ri(0,i);[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
 const pickW=a=>{let r=Math.random()*a.reduce((s,e)=>s+e.w,0);for(const e of a){r-=e.w;if(r<=0)return e}return a[0]};
 function pickScen(){
   const L=nextSide()==='L';
-  if(Math.random()<.45){const e=pickW(COMBO);return{txt:e.txt(L),steps:e.st.map(([t,x,y,sy])=>({type:t,pos:mir({x,y},L,sy)}))}}
+  if(Math.random()<.55){const e=pickW(COMBO);return{txt:e.txt(L),steps:e.st.map(([t,x,y,sy])=>({type:t,pos:mir({x,y},L,sy)}))}}
   const e=pickW(CAT);return{txt:e.txt(L),steps:[{type:e.t,pos:mir(e.p(),L,e.sym),mv:!!e.mv}]};
 }
 const LIM1=1.3,LIMX=1;
@@ -463,7 +474,7 @@ function draw(now){
     for(const st of cur.steps){if(!st.mv)continue;const q=st.pos;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(q.x*T,(q.y+.45)*T,.55*T,.22*T,0,0,7);ctx.fill();ctx.fillStyle='#e8453c';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x*T,q.y*T,.55*T,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc((q.x-.18)*T,(q.y-.08)*T,.1*T,0,7);ctx.arc((q.x+.18)*T,(q.y-.08)*T,.1*T,0,7);ctx.fill()}
     cur.steps.forEach((st,j)=>{
       if(!cur.done&&j===cur.k)shape(st.type,st.pos,`rgba(255,216,74,${.14+.12*pulse})`,'#ffd84a',2+2*pulse);
-      else if(!st.done){ctx.setLineDash([5,5]);shape(st.type,st.pos,'rgba(255,216,74,.06)','rgba(255,216,74,.65)',1.5);ctx.setLineDash([])}
+      else if(!st.done)shape(st.type,st.pos,'rgba(255,216,74,.18)','#ffd84a',2.5);
       else shape(st.type,st.pos,'rgba(255,216,74,.12)','#ffd84a',2);
       if(n>1){ctx.fillStyle='#ffd84a';ctx.font=`800 ${Math.round(T*.95)}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,20,30,.75)';ctx.strokeText(j+1,st.pos.x*T,(st.pos.y-(isSp(st.type)?.9:st.type==='edificio'?1.6:1.1))*T);ctx.fillText(j+1,st.pos.x*T,(st.pos.y-(isSp(st.type)?.9:st.type==='edificio'?1.6:1.1))*T)}
       if(st.done&&st.drop){shape(st.type,st.drop,TY[st.type].c+'66',TY[st.type].c,2.5);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(st.drop.x*T,st.drop.y*T);ctx.lineTo(st.pos.x*T,st.pos.y*T);ctx.stroke();ctx.setLineDash([])}
