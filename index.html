@@ -103,7 +103,7 @@ body.focus .app{display:block;height:100%}
 .hudr b{font-size:calc(var(--u)*46);font-weight:800;font-variant-numeric:tabular-nums}
 .frame .prompt{position:absolute;left:calc(var(--u)*28);right:calc(var(--u)*30);top:calc(var(--u)*1526);height:calc(var(--u)*110);background:rgba(10,14,24,.74);border:0;border-radius:calc(var(--u)*16);display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*18);z-index:2;pointer-events:none}
 .frame .ptxt{font-size:calc(var(--u)*38);font-weight:800;line-height:1.12;text-align:center;color:#fff}
-.frame .toast{top:40%;z-index:3}
+.frame .toast{top:calc(var(--u)*1550);width:calc(var(--u)*84);height:calc(var(--u)*84);padding:0;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*54);line-height:1;background:rgba(0,0,0,.3);z-index:3}
 .deck{position:absolute;left:0;right:0;top:calc(var(--u)*1650);bottom:0;background:linear-gradient(#3a8cf0,#1d64c8 22%,#124a9e);border-top:calc(var(--u)*5) solid #0e3b84;z-index:2}
 .deck .sep{position:absolute;left:calc(var(--u)*150);top:0;bottom:0;width:calc(var(--u)*11);background:rgba(0,20,60,.35)}
 .deck .pause{position:absolute;left:calc(var(--u)*35);top:calc(var(--u)*22);width:calc(var(--u)*110);height:calc(var(--u)*90);border-radius:calc(var(--u)*20);background:#fff;color:#1d2433;border:0;font-size:calc(var(--u)*40);font-weight:800;box-shadow:0 calc(var(--u)*7) 0 rgba(0,0,0,.3);padding:0}
@@ -184,7 +184,7 @@ body.focus .app{display:block;height:100%}
 const $=s=>document.querySelector(s);
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=180/16;x.fillStyle='#1e5c3d';x.fillRect(0,0,180,180);for(let r=0;r<16;r++)for(let k=0;k<16;k++)if((r+k)&1){x.fillStyle='#22663f';x.fillRect(k*u,r*u,u,u)}x.fillStyle='#2a6f9c';x.fillRect(0,7*u,180,2*u);x.fillStyle='#3d7fe0';x.fillRect(2*u,10.5*u,3.2*u,3.2*u);x.fillStyle='#d9534f';x.fillRect(10.8*u,2.3*u,3.2*u,3.2*u);x.strokeStyle='#ffd84a';x.lineWidth=u*.9;x.beginPath();x.arc(8*u,8*u,4.2*u,0,7);x.stroke();x.fillStyle='#ffd84a';x.beginPath();x.arc(8*u,8*u,1.1*u,0,7);x.fill();const l=document.getElementById('appIcon');if(l&&location.hostname.endsWith('github.io'))l.href=c.toDataURL('image/png')}catch(e){}
 const COLS=18,ROWS=32,RIV=15,OWN=17,K=38.75/47.9;
-const VER='v11';
+const VER='v12';
 const chkUpd=()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!running){let k='';try{k=sessionStorage.getItem('ec-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('ec-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})};
 const TY={
   tropa:{n:'Tropa',c:'#3d8bfd',i:'<path d="M19 3h2v2L10 16l-2-2z"/><path d="M6 13l5 5M4 20l3.5-3.5"/>'},
@@ -289,7 +289,8 @@ function snap(t,p){
   const fy=Math.floor(p.y);return fy>=OWN&&fy<=ROWS-1?{x:Math.min(17,Math.max(0,Math.floor(p.x)))+.5,y:fy+.5}:null;
 }
 const grade=(t,d)=>{const k=isSp(t)?[.45,1,1.6]:[.3,1,1.5];return d<=k[0]?'perf':d<=k[1]?'bien':d<=k[2]?'justo':'lejos'};
-function showToast(h){const tst=$('#toast');tst.innerHTML=h;tst.classList.add('on');clearTimeout(showToast.tm);showToast.tm=setTimeout(()=>tst.classList.remove('on'),900)}
+function showToast(h){const tst=$('#toast');tst.innerHTML=h;tst.classList.add('on');clearTimeout(showToast.tm);showToast.tm=setTimeout(()=>tst.classList.remove('on'),600)}
+const mark=(ok,c)=>showToast(`<span style="color:${c}">${ok?'✓':'✕'}</span>`);
 
 function resolve(t,p,why,ci){
   if(!cur||cur.done)return;
@@ -304,7 +305,7 @@ function resolve(t,p,why,ci){
     const def=KEYS.find(t=>need.filter(x=>x===t).length>oth.filter(x=>x===t).length);
     hand[slot]=def||extra(oth);
     sel=-1;renderHand();hint();
-    showToast(`<span style="color:${GR[g][1]}">${GR[g][0]}</span><small>paso ${cur.k} de ${n}</small>`);
+    mark(true,GR[g][1]);
     return;
   }
   cur.done=true;
@@ -316,7 +317,7 @@ function resolve(t,p,why,ci){
   if(hit){S.hits++;S.sumT+=el;S.sumD+=dm;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
   S.hist.unshift({txt:cur.sc.txt,g:fg,el,d:dm});S.hist.length=Math.min(S.hist.length,8);
   fb=1;
-  showToast(`<span style="color:${GR[fg][1]}">${GR[fg][0]}</span><small>${why==='tiempo'?'':fmt(el,2)+' s'}${hit&&dm>0?' · '+fmt(dm,1)+' cas.':!hit&&d!=null?' · '+fmt(d,1)+' cas.':''}${pts?' · +'+pts:''}</small>`);
+  mark(hit,GR[fg][1]);
   nextAt=gt+(hit?.6:1);upd();
 }
 
