@@ -184,7 +184,7 @@ body.focus .app{display:block;height:100%}
 const $=s=>document.querySelector(s);
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=180/16;x.fillStyle='#1e5c3d';x.fillRect(0,0,180,180);for(let r=0;r<16;r++)for(let k=0;k<16;k++)if((r+k)&1){x.fillStyle='#22663f';x.fillRect(k*u,r*u,u,u)}x.fillStyle='#2a6f9c';x.fillRect(0,7*u,180,2*u);x.fillStyle='#3d7fe0';x.fillRect(2*u,10.5*u,3.2*u,3.2*u);x.fillStyle='#d9534f';x.fillRect(10.8*u,2.3*u,3.2*u,3.2*u);x.strokeStyle='#ffd84a';x.lineWidth=u*.9;x.beginPath();x.arc(8*u,8*u,4.2*u,0,7);x.stroke();x.fillStyle='#ffd84a';x.beginPath();x.arc(8*u,8*u,1.1*u,0,7);x.fill();const l=document.getElementById('appIcon');if(l&&location.hostname.endsWith('github.io'))l.href=c.toDataURL('image/png')}catch(e){}
 const COLS=18,ROWS=32,RIV=15,OWN=17,K=38.75/47.9;
-const VER='v10';
+const VER='v11';
 const chkUpd=()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!running){let k='';try{k=sessionStorage.getItem('ec-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('ec-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})};
 const TY={
   tropa:{n:'Tropa',c:'#3d8bfd',i:'<path d="M19 3h2v2L10 16l-2-2z"/><path d="M6 13l5 5M4 20l3.5-3.5"/>'},
@@ -218,33 +218,30 @@ const CAT=[
   {t:'hechizo',w:3,mv:1,txt:L=>`Hechizo a la tropa rival, carril ${iz(L,'o')}`,p:P(3.5,9.5)},
   {t:'hechizo',w:2,txt:L=>`Hechizo al grupo en el puente ${iz(L,'o')} rival`,p:P(3.5,13.5)},
   {t:'hechizo',w:2,txt:L=>`Hechizo a lo que cruzó tu puente ${iz(L,'o')}`,p:P(3.5,18.5)},
-  {t:'hechizo',w:3,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.8)},
+  {t:'hechizo',w:1,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.8)},
   {t:'hechizo',w:1,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,3.5)},
   {t:'hechizo',w:1,txt:L=>`Hechizo delante de tu torre ${iz(L,'a')}`,p:P(3.5,22)}
 ];
 /* Jugadas seguidas (2 a 4 cartas). x>9 = el otro carril */
 const COMBO=[
-  {w:3,txt:L=>`Edificio al centro y contra por la ${iz(L,'a')}`,st:[['edificio',9,21,1],['tropa',3.5,17.5]]},
-  {w:3,txt:()=>'Edificio al centro y tropa debajo',st:[['edificio',9,21,1],['tropa',8.5,23.5]]},
-  {w:3,txt:()=>'Edificio al centro y tropa al lado',st:[['edificio',9,21,1],['tropa',10.5,21.5]]},
-  {w:2,txt:()=>'Edificio, distracción y rango',st:[['edificio',9,22,1],['tropa',7.5,20.5],['tropa',6.5,25.5]]},
-  {w:2,txt:()=>'Edificio al centro y rango a los dos lados',st:[['edificio',9,22,1],['tropa',6.5,25.5],['tropa',11.5,25.5]]},
-  {w:3,txt:()=>'Distracción y hechizo encima',st:[['tropa',7.5,20.5],['hechizo',4.5,19.5]]},
-  {w:2,txt:L=>`Ciclo al puente ${iz(L,'o')} y edificio al centro`,st:[['tropa',3.5,19.5],['edificio',9,21,1]]},
-  {w:2,txt:L=>`Mini tanque delante y rango detrás (${iz(L,'a')})`,st:[['tropa',3.5,22.5],['tropa',3.5,27.5]]},
-  {w:4,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
-  {w:3,txt:L=>`Tropa cerca del puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',4.5,18.5],['hechizo',3.5,6.5]]},
-  {w:3,txt:L=>`Tanque atrás, apoyo y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',6.5,31.5],['tropa',4.5,18.5],['hechizo',3.5,6.5]]},
-  {w:3,txt:L=>`Rango tras tu torre y tropa al puente (${iz(L,'a')})`,st:[['tropa',3.5,27.5],['tropa',3.5,17.5]]},
-  {w:3,txt:L=>`Defiende, contra y hechizo a la torre (${iz(L,'a')})`,st:[['edificio',9,21,1],['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
-  {w:2,txt:L=>`Hechizo en tu puente ${iz(L,'o')} y entra por él`,st:[['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
-  {w:2,txt:L=>`Tropa cerca del puente y hechizo a torre y rey (${iz(L,'a')})`,st:[['tropa',4.5,18.5],['hechizo',6.2,4.8]]},
-  {w:2,txt:L=>`Tropa al puente y hechizo tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,3.5]]},
-  {w:2,txt:()=>'Split: tropa en los dos puentes',st:[['tropa',3.5,17.5],['tropa',14.5,17.5]]},
-  {w:2,txt:()=>'Edificio, hechizo y contra al otro lado',st:[['edificio',8,21],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
-  {w:2,txt:L=>`Rango, hechizo y contra (${iz(L,'a')})`,st:[['tropa',8.5,25.5],['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
-  {w:1.5,txt:()=>'Defensa completa y contra al otro lado',st:[['edificio',8,21],['tropa',3.5,19.5],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
-  {w:1.5,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,17.5],['tropa',14.5,17.5],['hechizo',3.5,6.5],['hechizo',14.5,6.5]]}
+  // Defensa (el rival ataca por tu lado): máximo 1 hechizo y 3 cartas
+  {w:4,txt:()=>'Defensa: edificio al centro y hechizo a lo que cruza',st:[['edificio',9,21,1],['hechizo',3.5,18.5]]},
+  {w:3,txt:L=>`Defensa: edificio al centro y rango delante del rey (${iz(L,'a')})`,st:[['edificio',9,21,1],['tropa',8.5,25.5]]},
+  {w:3,txt:L=>`Defensa: ciclo encima de lo que cruza y edificio (${iz(L,'a')})`,st:[['tropa',3.5,19.5],['edificio',9,21,1]]},
+  {w:3,txt:L=>`Defensa: distracción al centro y hechizo al apoyo (${iz(L,'a')})`,st:[['tropa',7.5,20.5],['hechizo',3.5,18.5]]},
+  {w:3,txt:L=>`Defensa: mini tanque delante y rango detrás (${iz(L,'a')})`,st:[['tropa',3.5,22.5],['tropa',3.5,27.5]]},
+  // Defensa y contraataque
+  {w:3,txt:L=>`Contra: defiende con rango y entra por el mismo puente (${iz(L,'a')})`,st:[['tropa',6.5,25.5],['tropa',3.5,17.5]]},
+  {w:3,txt:L=>`Contra: edificio y ataque por el otro puente (${iz(L,'a')})`,st:[['edificio',9,21,1],['tropa',14.5,17.5]]},
+  {w:2,txt:L=>`Contra: edificio, hechizo al apoyo y entra (${iz(L,'a')})`,st:[['edificio',9,21,1],['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
+  {w:2,txt:L=>`Contra: rango delante del rey y entra al puente (${iz(L,'a')})`,st:[['tropa',8.5,25.5],['tropa',3.5,17.5]]},
+  // Ataque
+  {w:4,txt:L=>`Ataque: tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
+  {w:3,txt:L=>`Ataque: tropa al puente y hechizo al edificio rival (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',9,11,1]]},
+  {w:3,txt:L=>`Ataque: tanque al puente y ganador detrás (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['tropa',3.5,18.5]]},
+  {w:2,txt:L=>`Ataque: tanque tras el rey y apoyo cuando pasa la torre (${iz(L,'a')})`,st:[['tropa',6.5,31.5],['tropa',3.5,22.5]]},
+  {w:2,txt:L=>`Ataque: tropa al puente y hechizo al rango tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,3.5]]},
+  {w:2,txt:L=>`Ataque: apoyo tras tu torre y tropa al puente (${iz(L,'a')})`,st:[['tropa',3.5,27.5],['tropa',3.5,17.5]]}
 ];
 const mir=(q,L,sym)=>L||sym?q:{x:18-q.x,y:q.y};
 let bag=[];
