@@ -61,9 +61,6 @@ canvas{display:block;border-radius:14px;touch-action:none;box-shadow:0 0 0 2px r
 .seg button small{display:block;font-size:11px;color:var(--mute)}
 .seg button.on{background:var(--ink);color:#0f2219}
 .seg button.on small{color:#35584a}
-.leg{line-height:1.6}
-.leg span{display:inline-flex;gap:6px;vertical-align:middle;margin:0 4px}
-.leg svg{width:22px;height:22px;fill:rgba(255,122,26,.25);stroke:#ff7a1a;stroke-width:2}
 .go{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--y);color:#2a2000;font-weight:800;font-size:18px}
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 2px}
 .sum div{background:rgba(0,0,0,.22);border-radius:10px;padding:6px 10px}
@@ -133,7 +130,6 @@ body.focus .card{height:auto}
           <h2 id="ovT">Modo élite · 60 segundos</h2>
           <p id="ovP">Coloca cada carta encima del objetivo amarillo. 1,3 s por carta y 1 s más por cada carta extra en las jugadas seguidas. Los números marcan el orden.</p>
           <div class="sum" id="ovSum" hidden></div>
-          <p class="leg">El objetivo de hechizo cambia de forma: <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg><svg viewBox="0 0 24 24"><rect x="8.5" y="1.5" width="7" height="21" rx="2"/></svg><svg viewBox="0 0 24 24"><rect x="9" y="8" width="6" height="14" rx="2"/></svg></span> Usa la carta con la misma forma.</p>
           <button class="go" id="goBtn">Empezar</button>
         </div>
       </div>
@@ -166,7 +162,7 @@ body.focus .card{height:auto}
       <li>Las tropas y los edificios solo van en <b>tu lado</b>, el de abajo. Los hechizos van en cualquier parte.</li>
       <li>El error se mide en casillas. Con 0 es un <b>Perfecto</b>.</li>
       <li>Hay un solo modo, el más difícil: <b>1,3 s</b> por carta, precisión élite y jugadas de <b>2 a 4 cartas</b> seguidas. Los números marcan el orden.</li>
-      <li>Los hechizos tienen su tamaño real: <b>círculo pequeño</b> (descarga, bola de nieve, bola de fuego), <b>círculo grande</b> (veneno, terremoto), <b>rodante largo</b> (tronco) y <b>rodante corto</b> (barril). El rodante se pone donde empieza y avanza hacia arriba.</li>
+      <li>El hechizo tiene el tamaño de una <b>bola de fuego</b>: un círculo de 2,5 casillas de radio.</li>
       <li>Los ejercicios salen de las partidas de un jugador top: el <b>edificio en el centro</b>, a 4 casillas del río, es la colocación que más se repite.</li>
       <li>2 de cada 3 jugadas van por tu <b>lado izquierdo</b>, el que más te cuesta.</li>
     </ul>
@@ -180,14 +176,10 @@ const COLS=18,ROWS=30;
 const TY={
   tropa:{n:'Tropa',c:'#3d8bfd',i:'<path d="M19 3h2v2L10 16l-2-2z"/><path d="M6 13l5 5M4 20l3.5-3.5"/>'},
   edificio:{n:'Edificio',c:'#9a86d6',i:'<path d="M6 21V10h12v11M4 10h16M6 10V5h3v2h2V5h2v2h2V5h3v5M10 21v-4h4v4"/>'},
-  chico:{n:'Hechizo',a:'Hechizo, círculo pequeño',s:'Hechizo pequeño',c:'#ff7a1a',i:'<circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1" fill="#fff"/>'},
-  grande:{n:'Hechizo',a:'Hechizo, círculo grande',s:'Hechizo grande',c:'#ff7a1a',i:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" stroke-dasharray="2 2.5"/><circle cx="12" cy="12" r="1" fill="#fff"/>'},
-  tronco:{n:'Hechizo',a:'Hechizo, rodante largo',s:'Rodante largo',c:'#ff7a1a',i:'<rect x="8.5" y="1.5" width="7" height="21" rx="2"/><path d="M10 9l2-2.5 2 2.5M10 14l2-2.5 2 2.5"/>'},
-  barril:{n:'Hechizo',a:'Hechizo, rodante corto',s:'Rodante corto',c:'#ff7a1a',i:'<rect x="9" y="8" width="6" height="14" rx="2"/><path d="M10 14l2-2.5 2 2.5"/>'}
+  hechizo:{n:'Hechizo',c:'#ff7a1a',i:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 2 0-3-1-5 0-7z"/>'}
 };
-const KEYS=Object.keys(TY),SP=['chico','grande','tronco','barril'];
-const GEO={chico:{r:2.5},grande:{r:3.5},tronco:{w:3.9,len:10.1},barril:{w:2.6,len:6.5}};
-const isSp=t=>!!GEO[t];
+const KEYS=Object.keys(TY),SR=2.5;
+const isSp=t=>t==='hechizo';
 const TOW=[{x:3.5,y:6.5,s:3,e:1},{x:14.5,y:6.5,s:3,e:1},{x:9,y:2.5,s:4,e:1,k:1},{x:3.5,y:23.5,s:3},{x:14.5,y:23.5,s:3},{x:9,y:27.5,s:4,k:1}];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const inTower=(x,y,m)=>TOW.some(t=>Math.abs(x-t.x)<t.s/2+m&&Math.abs(y-t.y)<t.s/2+m);
@@ -207,36 +199,28 @@ const CAT=[
   {t:'tropa',w:1,txt:L=>`Tanque detrás del rey, esquina ${iz(L,'a')}`,p:P(6.5,29.5)},
   {t:'tropa',w:2,txt:L=>`Ciclo encima de lo que cruza tu puente ${iz(L,'o')}`,p:P(3.5,18.5)},
   {t:'tropa',w:2,txt:L=>`Ciclo al centro: desvía lo del carril ${iz(L,'o')}`,p:P(7.5,19.5)},
-  {t:'chico',w:2,txt:L=>`Hechizo a la torre ${iz(L,'a')} rival`,p:P(3.5,6.5)},
-  {t:'chico',w:3,mv:1,txt:L=>`Hechizo a la tropa rival, carril ${iz(L,'o')}`,p:P(3.5,9.5)},
-  {t:'chico',w:2,txt:L=>`Hechizo al grupo en el puente ${iz(L,'o')} rival`,p:P(3.5,12.5)},
-  {t:'chico',w:2,txt:L=>`Hechizo a lo que cruzó tu puente ${iz(L,'o')}`,p:P(3.5,17.5)},
-  {t:'chico',w:1,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.4)},
-  {t:'chico',w:1,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,3)},
-  {t:'grande',w:2,txt:L=>`Hechizo a la torre ${iz(L,'a')} y lo de delante`,p:P(3.5,7.5)},
-  {t:'grande',w:1,txt:L=>`Hechizo al puente ${iz(L,'o')} rival`,p:P(3.5,11.5)},
-  {t:'grande',w:1,txt:L=>`Hechizo delante de tu torre ${iz(L,'a')}`,p:P(3.5,19.5)},
-  {t:'tronco',w:2,txt:L=>`Hechizo desde tu puente ${iz(L,'o')}`,p:P(3.5,16.5)},
-  {t:'tronco',w:2,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,10.5)},
-  {t:'tronco',w:1,txt:L=>`Hechizo a lo que cae en tu torre ${iz(L,'a')}`,p:P(3.5,25.5)},
-  {t:'barril',w:2,txt:L=>`Hechizo hacia tu puente ${iz(L,'o')}`,p:P(3.5,20.5)},
-  {t:'barril',w:1,txt:L=>`Hechizo a lo que cae en tu torre ${iz(L,'a')}`,p:P(3.5,25.5)}
+  {t:'hechizo',w:3,txt:L=>`Hechizo a la torre ${iz(L,'a')} rival`,p:P(3.5,6.5)},
+  {t:'hechizo',w:3,mv:1,txt:L=>`Hechizo a la tropa rival, carril ${iz(L,'o')}`,p:P(3.5,9.5)},
+  {t:'hechizo',w:2,txt:L=>`Hechizo al grupo en el puente ${iz(L,'o')} rival`,p:P(3.5,12.5)},
+  {t:'hechizo',w:2,txt:L=>`Hechizo a lo que cruzó tu puente ${iz(L,'o')}`,p:P(3.5,17.5)},
+  {t:'hechizo',w:2,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.4)},
+  {t:'hechizo',w:1,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,3)},
+  {t:'hechizo',w:1,txt:L=>`Hechizo delante de tu torre ${iz(L,'a')}`,p:P(3.5,20.5)}
 ];
 /* Jugadas seguidas (2 a 4 cartas). x>9 = el otro carril */
 const COMBO=[
   {w:3,txt:L=>`Edificio al centro y contra por la ${iz(L,'a')}`,st:[['edificio',9,20,1],['tropa',3.5,16.5]]},
   {w:2,txt:L=>`Ciclo al puente ${iz(L,'o')} y edificio al centro`,st:[['tropa',3.5,18.5],['edificio',9,20,1]]},
   {w:2,txt:L=>`Mini tanque delante y rango detrás (${iz(L,'a')})`,st:[['tropa',3.5,20.5],['tropa',3.5,25.5]]},
-  {w:2,txt:L=>`Limpia tu puente ${iz(L,'o')} y entra por él`,st:[['tronco',3.5,16.5],['tropa',3.5,16.5]]},
-  {w:2,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,16.5],['grande',3.5,7.5]]},
+  {w:2,txt:L=>`Hechizo en tu puente ${iz(L,'o')} y entra por él`,st:[['hechizo',3.5,17.5],['tropa',3.5,16.5]]},
+  {w:2,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,16.5],['hechizo',3.5,6.5]]},
   {w:2,txt:()=>'Split: tropa en los dos puentes',st:[['tropa',3.5,16.5],['tropa',14.5,16.5]]},
-  {w:2,txt:L=>`Limpia hacia tu puente ${iz(L,'o')} y contra`,st:[['barril',3.5,20.5],['tropa',3.5,16.5]]},
-  {w:2,txt:L=>`Tropa al puente y limpia tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,16.5],['tronco',3.5,10.5]]},
-  {w:2,txt:L=>`Edificio, hechizo y contra al otro lado`,st:[['edificio',8,20],['chico',3.5,17.5],['tropa',14.5,16.5]]},
-  {w:2,txt:L=>`Rango, hechizo y contra (${iz(L,'a')})`,st:[['tropa',8.5,23.5],['chico',3.5,17.5],['tropa',3.5,16.5]]},
-  {w:1.5,txt:L=>`Ciclo tras el rey, edificio y limpia (${iz(L,'a')})`,st:[['tropa',6.5,29.5],['edificio',9,20,1],['tronco',3.5,16.5]]},
-  {w:1.5,txt:L=>`Defensa completa y contra al otro lado`,st:[['edificio',8,20],['tropa',3.5,18.5],['chico',3.5,17.5],['tropa',14.5,16.5]]},
-  {w:1,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,16.5],['tropa',14.5,16.5],['grande',3.5,7.5],['chico',14.5,6.5]]}
+  {w:2,txt:L=>`Tropa al puente y hechizo tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,16.5],['hechizo',3.5,3]]},
+  {w:2,txt:L=>`Edificio, hechizo y contra al otro lado`,st:[['edificio',8,20],['hechizo',3.5,17.5],['tropa',14.5,16.5]]},
+  {w:2,txt:L=>`Rango, hechizo y contra (${iz(L,'a')})`,st:[['tropa',8.5,23.5],['hechizo',3.5,17.5],['tropa',3.5,16.5]]},
+  {w:1.5,txt:L=>`Ciclo tras el rey, edificio y hechizo (${iz(L,'a')})`,st:[['tropa',6.5,29.5],['edificio',9,20,1],['hechizo',3.5,17.5]]},
+  {w:1.5,txt:L=>`Defensa completa y contra al otro lado`,st:[['edificio',8,20],['tropa',3.5,18.5],['hechizo',3.5,17.5],['tropa',14.5,16.5]]},
+  {w:1,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,16.5],['tropa',14.5,16.5],['hechizo',3.5,6.5],['hechizo',14.5,6.5]]}
 ];
 const mir=(q,L,sym)=>L||sym?q:{x:18-q.x,y:q.y};
 let bag=[];
@@ -252,7 +236,7 @@ const GR={perf:['Perfecto','#5be08a',100],bien:['Bien','#b6e36a',70],justo:['Jus
 const fmt=(v,d)=>v.toFixed(d).replace('.',',');
 
 const lim=()=>LIM1;
-const recKey=()=>'elite-v3';
+const recKey=()=>'elite-v4';
 let running=false,paused=false,gt=0,left=60,cur=null,nextAt=0,hand=[],sel=-1,drag=null,ghost=null,fb=null,S,rec={};
 try{rec=JSON.parse(localStorage.getItem('ec-rec')||'{}')}catch(e){rec={}}
 const resetStats=()=>{S={pts:0,n:0,hits:0,sumT:0,sumD:0,streak:0,best:0,by:Object.fromEntries(KEYS.map(k=>[k,{n:0,h:0,t:0}])),side:{L:{n:0,h:0,t:0},R:{n:0,h:0,t:0}},hist:[]}};
@@ -263,9 +247,9 @@ let T=20;
 const fit=()=>{const r=stage.getBoundingClientRect();const w=Math.floor(Math.min(r.width,r.height*COLS/ROWS));if(w<=0)return;const h=Math.floor(w*ROWS/COLS),d=window.devicePixelRatio||1;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*d);cv.height=Math.round(h*d);T=w/COLS;ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(stage);
 
-const extra=a=>{const sp=a.some(isSp)&&Math.random()<.65?SP.filter(k=>!a.includes(k)):[];const pool=sp.length?sp:KEYS.filter(k=>!a.includes(k));return pool[ri(0,pool.length-1)]};
+const extra=a=>{const m=KEYS.filter(k=>!a.includes(k));return m.length?m[ri(0,m.length-1)]:KEYS[ri(0,KEYS.length-1)]};
 const makeHand=ts=>{const a=[...new Set(ts)].slice(0,4);while(a.length<4)a.push(extra(a));for(let i=3;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const renderHand=()=>{handEl.innerHTML=hand.map((t,i)=>`<button class="card${i===sel?' sel':''}" data-i="${i}" style="background:${TY[t].c}" aria-label="${TY[t].a||TY[t].n}"><svg viewBox="0 0 24 24">${TY[t].i}</svg><span>${TY[t].n}</span></button>`).join('')};
+const renderHand=()=>{handEl.innerHTML=hand.map((t,i)=>`<button class="card${i===sel?' sel':''}" data-i="${i}" style="background:${TY[t].c}" aria-label="${TY[t].n}"><svg viewBox="0 0 24 24">${TY[t].i}</svg><span>${TY[t].n}</span></button>`).join('')};
 const renderSel=()=>handEl.querySelectorAll('.card').forEach((b,i)=>b.classList.toggle('sel',i===sel));
 const totLim=()=>cur?LIM1+LIMX*(cur.steps.length-1):LIM1;
 const spd=()=>2.2;
@@ -326,9 +310,7 @@ cv.addEventListener('pointerdown',e=>{if(sel<0||!live())return;e.preventDefault(
 function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
 function shape(t,p,fill,stroke,lw){
   ctx.lineWidth=lw;ctx.fillStyle=fill;ctx.strokeStyle=stroke;
-  const g=GEO[t];
-  if(g&&g.r){ctx.beginPath();ctx.arc(p.x*T,p.y*T,g.r*T,0,7);ctx.fill();ctx.stroke();if(t==='grande'){ctx.save();ctx.lineWidth=1.2;ctx.setLineDash([T*.25,T*.3]);ctx.beginPath();ctx.arc(p.x*T,p.y*T,(g.r-1.1)*T,0,7);ctx.stroke();ctx.restore()}ctx.beginPath();ctx.arc(p.x*T,p.y*T,.18*T,0,7);ctx.fillStyle=stroke;ctx.fill()}
-  else if(g){rr((p.x-g.w/2)*T,(p.y-g.len)*T,g.w*T,(g.len+.5)*T,T*.5);ctx.fill();ctx.stroke();ctx.save();ctx.lineWidth=1.3;ctx.setLineDash([]);for(let k=2;k<g.len;k+=2.5){const y=(p.y-k)*T;ctx.beginPath();ctx.moveTo((p.x-.6)*T,y+.5*T);ctx.lineTo(p.x*T,y);ctx.lineTo((p.x+.6)*T,y+.5*T);ctx.stroke()}ctx.restore();ctx.beginPath();ctx.arc(p.x*T,p.y*T,.22*T,0,7);ctx.fillStyle=stroke;ctx.fill()}
+  if(isSp(t)){ctx.beginPath();ctx.arc(p.x*T,p.y*T,SR*T,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(p.x*T,p.y*T,.18*T,0,7);ctx.fillStyle=stroke;ctx.fill()}
   else{const s=t==='edificio'?2:1;rr((p.x-s/2)*T,(p.y-s/2)*T,s*T,s*T,3);ctx.fill();ctx.stroke()}
 }
 function draw(now){
@@ -356,7 +338,7 @@ function draw(now){
       if(!cur.done&&j===cur.k)shape(st.type,st.pos,`rgba(255,216,74,${.14+.12*pulse})`,'#ffd84a',2+2*pulse);
       else if(!st.done){ctx.setLineDash([5,5]);shape(st.type,st.pos,'rgba(255,216,74,.06)','rgba(255,216,74,.65)',1.5);ctx.setLineDash([])}
       else shape(st.type,st.pos,'rgba(255,216,74,.12)','#ffd84a',2);
-      if(n>1){ctx.fillStyle='#ffd84a';ctx.font=`800 ${Math.round(T*.85)}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(j+1,st.pos.x*T,(st.pos.y+(GEO[st.type]?(GEO[st.type].r?-.9:1.1):st.type==='edificio'?-1.6:-1.1))*T)}
+      if(n>1){ctx.fillStyle='#ffd84a';ctx.font=`800 ${Math.round(T*.85)}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(j+1,st.pos.x*T,(st.pos.y-(isSp(st.type)?.9:st.type==='edificio'?1.6:1.1))*T)}
       if(st.done&&st.drop){shape(st.type,st.drop,TY[st.type].c+'66',TY[st.type].c,2.5);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(st.drop.x*T,st.drop.y*T);ctx.lineTo(st.pos.x*T,st.pos.y*T);ctx.stroke();ctx.setLineDash([])}
       else if(st.done&&st.raw){ctx.strokeStyle='#ff6b5e';ctx.lineWidth=3;const x=st.raw.x*T,y=st.raw.y*T,k=.4*T;ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke()}
     });
@@ -388,7 +370,7 @@ function upd(){
   const r=rec[recKey()];$('#sRec').textContent=r!=null?r:'–';
   const L=lim();
   $('#bySide').innerHTML=[['L','Izquierda','#ffd84a'],['R','Derecha','#a9c2b3']].map(([k,n,c])=>{const b=S.side[k],a=b.h?b.t/b.h:0;return`<div class="row"><span>${n}</span><div class="trk"><i style="width:${Math.min(100,100*a/L)}%;background:${c}"></i></div><em>${b.h?fmt(a,2)+' s':'–'} · ${b.n?Math.round(100*b.h/b.n)+' %':'–'} · ${b.n} obj.</em></div>`}).join('');
-  $('#byType').innerHTML=KEYS.map(k=>{const b=S.by[k],a=b.h?b.t/b.h:0;return`<div class="row"><span>${TY[k].s||TY[k].n}</span><div class="trk"><i style="width:${Math.min(100,100*a/L)}%;background:${TY[k].c}"></i></div><em>${b.h?fmt(a,2)+' s':'–'} · ${b.n?Math.round(100*b.h/b.n)+' %':'–'}</em></div>`}).join('');
+  $('#byType').innerHTML=KEYS.map(k=>{const b=S.by[k],a=b.h?b.t/b.h:0;return`<div class="row"><span>${TY[k].n}</span><div class="trk"><i style="width:${Math.min(100,100*a/L)}%;background:${TY[k].c}"></i></div><em>${b.h?fmt(a,2)+' s':'–'} · ${b.n?Math.round(100*b.h/b.n)+' %':'–'}</em></div>`}).join('');
   $('#hist').innerHTML=S.hist.length?S.hist.map(h=>`<li><i style="background:${GR[h.g][1]}"></i><span>${h.txt}</span><em>${GR[h.g][0]}${h.g!=='tiempo'?' · '+fmt(h.el,2)+' s':''}</em></li>`).join(''):'<li class="empty" style="display:block">Aún no hay colocaciones. Pulsa Empezar.</li>';
 }
 
