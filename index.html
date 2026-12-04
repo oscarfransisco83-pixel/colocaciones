@@ -43,7 +43,6 @@ canvas{display:block;border-radius:14px;touch-action:none;box-shadow:0 0 0 2px r
 .toast.on{opacity:1}
 .prompt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;position:relative;overflow:hidden}
 .ptxt{font-weight:800;font-size:clamp(16px,4.4vw,19px);line-height:1.2}
-.phint{font-size:13px;color:var(--mute)}
 .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--y);width:100%}
 .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;touch-action:none}
 .card{height:clamp(70px,11svh,96px);border-radius:12px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 -18px 0 rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.35);transition:transform .08s;touch-action:none;padding:0}
@@ -92,12 +91,21 @@ canvas{display:block;border-radius:14px;touch-action:none;box-shadow:0 0 0 2px r
 body.focus{overflow:hidden}
 body.focus .side,body.focus h1{display:none}
 body.focus .app{display:block;height:100%}
-body.focus .game{height:100vh;height:100dvh;max-width:560px;margin:0 auto;padding:max(6px,env(safe-area-inset-top,0px)) max(4px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));gap:6px}
-body.focus canvas{border-radius:8px}
-body.focus .top{justify-content:flex-end}
-body.focus .chips{margin-right:auto}
-body.focus .prompt{padding:6px 12px 8px}
-body.focus .card{height:clamp(80px,12.5dvh,112px)}
+body.focus .game{position:relative;height:100vh;height:100dvh;max-width:560px;margin:0 auto;padding:max(4px,env(safe-area-inset-top,0px)) 0 max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));gap:4px}
+body.focus .stage{flex:0 1 calc(min(100vw,560px)*5/3)}
+body.focus canvas{border-radius:0;box-shadow:none}
+body.focus .top{position:absolute;z-index:3;top:calc(max(4px,env(safe-area-inset-top,0px)) + 4px);left:4px;right:4px;gap:4px;pointer-events:none}
+body.focus .chips{margin-right:auto;gap:4px}
+body.focus .chip{background:rgba(8,20,14,.62);border-color:transparent;border-radius:8px;padding:1px 7px}
+body.focus .chip b{font-size:14px}
+body.focus .chip span{font-size:9px}
+body.focus .fs,body.focus .pause{pointer-events:auto;width:34px;height:34px;border-radius:8px;border-color:transparent;background:rgba(8,20,14,.62);font-size:14px}
+body.focus .fs svg{width:16px;height:16px}
+body.focus .toast{top:40%}
+body.focus .prompt{margin:0 4px;padding:3px 10px 6px;border-radius:8px}
+body.focus .ptxt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.focus .hand{flex:1 0 64px;max-height:140px;margin:0 4px;grid-template-rows:minmax(0,1fr)}
+body.focus .card{height:auto}
 @media(min-width:900px){.app{display:grid;grid-template-columns:minmax(0,500px) minmax(0,400px);justify-content:center;gap:36px;height:100%}.game{max-width:none;margin:0}.side{height:100%;overflow:auto;margin:0;padding:24px 0}}
 </style>
 </head>
@@ -145,7 +153,6 @@ body.focus .card{height:clamp(80px,12.5dvh,112px)}
     </div>
     <div class="prompt">
       <div class="ptxt" id="pTxt">Hechizo a la tropa rival</div>
-      <div class="phint" id="pHint">Arrastra la carta o tócala y luego toca la arena</div>
       <div class="bar" id="bar"></div>
     </div>
     <div class="hand" id="hand"></div>
@@ -170,7 +177,6 @@ body.focus .card{height:clamp(80px,12.5dvh,112px)}
     <ul class="tips">
       <li><b>Arrastra</b> la carta hasta el objetivo, o <b>tócala y luego toca</b> la casilla.</li>
       <li>Las tropas y los edificios solo van en <b>tu lado</b>, el de abajo. Los hechizos van en cualquier parte.</li>
-      <li>La pista te dice qué pulgar usar: el <b>izquierdo</b> para el carril izquierdo y el <b>derecho</b> para el derecho.</li>
       <li>El error se mide en casillas. Con 0 es un <b>Perfecto</b>.</li>
       <li>En <b>Pro</b> y <b>Élite</b> salen jugadas de dos pasos (split, edificio y contraataque...). Los números 1 y 2 marcan el orden. En Élite la tropa rival va más rápido y la precisión que se pide es mayor.</li>
     </ul>
@@ -260,7 +266,7 @@ const renderSel=()=>handEl.querySelectorAll('.card').forEach((b,i)=>b.classList.
 const totLim=()=>cur&&cur.steps.length>1?lim()*1.7:lim();
 const spd=()=>diff==='elite'?2.2:diff==='pro'?1.7:1.4;
 
-function hint(){const st=cur.steps[cur.k],x=st.pos.x,side=x<8.5?'izquierdo':x>9.5?'derecho':'que te quede más cerca',n=cur.steps.length;$('#pHint').textContent=`${n>1?`Paso ${cur.k+1} de ${n} · `:''}Carta: ${TY[st.type].n.toLowerCase()} · pulgar ${side}`}
+function hint(){}
 function setRound(sc){
   cur={sc,steps:sc.steps.map(s=>({...s,pos:{...s.pos}})),k:0,t0:gt,ts:gt,done:false};
   hand=makeHand(cur.steps.map(s=>s.type));sel=-1;fb=null;renderHand();
