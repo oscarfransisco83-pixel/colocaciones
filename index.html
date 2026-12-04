@@ -89,56 +89,68 @@ canvas{display:block;border-radius:14px;touch-action:none;box-shadow:0 0 0 2px r
 .fs svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:480px){h1{display:none}.chips{margin-right:auto}}
 body.focus{overflow:hidden}
-body.focus .side,body.focus h1{display:none}
+body.focus .side{display:none}
 body.focus .app{display:block;height:100%}
-body.focus .game{position:relative;height:100vh;height:100dvh;max-width:560px;margin:0 auto;padding:max(4px,env(safe-area-inset-top,0px)) 0 max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));gap:4px}
-body.focus .stage{flex:0 1 calc(min(100vw,560px)*5/3)}
-body.focus canvas{border-radius:0;box-shadow:none}
-body.focus .top{position:absolute;z-index:3;top:calc(max(4px,env(safe-area-inset-top,0px)) + 4px);left:4px;right:4px;gap:4px;pointer-events:none}
-body.focus .chips{margin-right:auto;gap:4px}
-body.focus .chip{background:rgba(8,20,14,.62);border-color:transparent;border-radius:8px;padding:1px 7px}
-body.focus .chip b{font-size:14px}
-body.focus .chip span{font-size:9px}
-body.focus .fs,body.focus .pause{pointer-events:auto;width:34px;height:34px;border-radius:8px;border-color:transparent;background:rgba(8,20,14,.62);font-size:14px}
-body.focus .fs svg{width:16px;height:16px}
-body.focus .toast{top:40%}
-body.focus .prompt{margin:0 4px;padding:3px 10px 6px;border-radius:8px}
-body.focus .ptxt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.focus .hand{flex:1 0 64px;max-height:140px;margin:0 4px;grid-template-rows:minmax(0,1fr)}
-body.focus .card{height:auto}
-@media(min-width:900px){.app{display:grid;grid-template-columns:minmax(0,500px) minmax(0,400px);justify-content:center;gap:36px;height:100%}.game{max-width:none;margin:0}.side{height:100%;overflow:auto;margin:0;padding:24px 0}}
+/* Pantalla de partida: medidas tomadas de una captura real (920x2000), 1u = 1 px de esa captura */
+.game{position:relative;display:block;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden;background:#1d2331;--u:.437px}
+.frame{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:calc(var(--u)*920);height:calc(var(--u)*2000);overflow:hidden;background:#1d2331}
+.frame canvas{position:absolute;left:0;top:0;border-radius:0;box-shadow:none}
+.hudl{position:absolute;left:calc(var(--u)*24);top:calc(var(--u)*148);color:#fff;font-weight:800;line-height:1.05;text-shadow:0 calc(var(--u)*3) 0 rgba(0,0,0,.55);pointer-events:none;z-index:2}
+.hudl b{font-size:calc(var(--u)*46);font-variant-numeric:tabular-nums}
+.hudl span{font-size:calc(var(--u)*28);color:#ffd2e4;font-weight:700}
+.hudr{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*140);width:calc(var(--u)*152);height:calc(var(--u)*96);background:rgba(16,16,22,.88);border:calc(var(--u)*3) solid #000;border-radius:calc(var(--u)*10);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;line-height:1;pointer-events:none;z-index:2}
+.hudr span{font-size:calc(var(--u)*20);font-weight:700;color:#f2e6cc;margin-bottom:calc(var(--u)*6)}
+.hudr b{font-size:calc(var(--u)*46);font-weight:800;font-variant-numeric:tabular-nums}
+.frame .prompt{position:absolute;left:calc(var(--u)*28);right:calc(var(--u)*30);top:calc(var(--u)*1526);height:calc(var(--u)*110);background:rgba(10,14,24,.74);border:0;border-radius:calc(var(--u)*16);display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*18);z-index:2;pointer-events:none}
+.frame .ptxt{font-size:calc(var(--u)*38);font-weight:800;line-height:1.12;text-align:center;color:#fff}
+.frame .toast{top:40%;z-index:3}
+.deck{position:absolute;left:0;right:0;top:calc(var(--u)*1650);bottom:0;background:linear-gradient(#3a8cf0,#1d64c8 22%,#124a9e);border-top:calc(var(--u)*5) solid #0e3b84;z-index:2}
+.deck .sep{position:absolute;left:calc(var(--u)*150);top:0;bottom:0;width:calc(var(--u)*11);background:rgba(0,20,60,.35)}
+.deck .pause{position:absolute;left:calc(var(--u)*35);top:calc(var(--u)*22);width:calc(var(--u)*110);height:calc(var(--u)*90);border-radius:calc(var(--u)*20);background:#fff;color:#1d2433;border:0;font-size:calc(var(--u)*40);font-weight:800;box-shadow:0 calc(var(--u)*7) 0 rgba(0,0,0,.3);padding:0}
+.nxl{position:absolute;left:0;width:calc(var(--u)*150);top:calc(var(--u)*140);text-align:center;color:#fff;font-weight:800;font-size:calc(var(--u)*24);text-shadow:0 calc(var(--u)*2) 0 rgba(0,0,0,.45);pointer-events:none}
+.nx{position:absolute;left:calc(var(--u)*45);top:calc(var(--u)*196);width:calc(var(--u)*72);height:calc(var(--u)*90);border-radius:calc(var(--u)*8);background:rgba(0,20,60,.35);display:grid;place-items:center}
+.nx svg{width:62%;aspect-ratio:1;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.frame .hand{position:absolute;left:calc(var(--u)*205);width:calc(var(--u)*681);top:calc(var(--u)*29);height:calc(var(--u)*201);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:100%;gap:calc(var(--u)*12)}
+.frame .card{height:100%;border-radius:calc(var(--u)*14);border:calc(var(--u)*4) solid rgba(255,236,170,.9);box-shadow:inset 0 calc(var(--u)*-34) 0 rgba(0,0,0,.2),0 calc(var(--u)*6) 0 rgba(0,0,0,.35);gap:calc(var(--u)*8)}
+.frame .card svg{width:42%;max-width:none}
+.frame .card span{font-size:calc(var(--u)*30);font-weight:800}
+.frame .card.sel{transform:translateY(calc(var(--u)*-24));outline:calc(var(--u)*6) solid var(--y);outline-offset:0}
+.drop{position:absolute;left:calc(var(--u)*188);top:calc(var(--u)*230);width:calc(var(--u)*70);height:calc(var(--u)*70);border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff9cf6,#c51fcf 70%);color:#fff;font-weight:800;font-size:calc(var(--u)*42);display:grid;place-items:center;z-index:1;text-shadow:0 calc(var(--u)*3) 0 rgba(0,0,0,.5);border:calc(var(--u)*3) solid #7a0d84}
+.ebar{position:absolute;left:calc(var(--u)*240);right:calc(var(--u)*30);top:calc(var(--u)*245);height:calc(var(--u)*44);background:#0a2a66;border:calc(var(--u)*3) solid #061d4c;border-radius:calc(var(--u)*10);overflow:hidden}
+.ebar .bar{position:absolute;left:0;top:0;bottom:0;height:auto;background:linear-gradient(#f6a4ff,#d43fdc 55%,#a21fb0)}
+.frame .ov{position:absolute;inset:0;border-radius:0;z-index:5}
+.ov .fs{width:100%;height:auto;min-height:42px;margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--ink)}
+@media(min-width:900px){.app{display:grid;grid-template-columns:minmax(0,500px) minmax(0,400px);justify-content:center;gap:36px;height:100%}.side{height:100%;overflow:auto;margin:0;padding:24px 0}}
 </style>
 </head>
 <body>
 <div class="app">
-  <section class="game">
-    <div class="top">
-      <h1>Entrenador de colocaciones</h1>
-      <div class="chips">
-        <div class="chip"><b id="cPts">0</b><span>puntos</span></div>
-        <div class="chip"><b id="cStr">0</b><span>racha</span></div>
-        <div class="chip"><b id="cTime">60</b><span id="cTimeL">segundos</span></div>
-      </div>
-      <button class="fs" id="fsBtn" aria-label="Modo juego"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <section class="game" id="game">
+   <div class="frame" id="stage">
+    <canvas id="cv" aria-label="Arena de entrenamiento"></canvas>
+    <div class="hudl"><div><b id="cPts">0</b> <span>puntos</span></div><div><span>racha</span> <b id="cStr">0</b></div></div>
+    <div class="hudr"><span>Termina en:</span><b id="cTime">1:00</b></div>
+    <div class="prompt"><div class="ptxt" id="pTxt">Hechizo a la tropa rival</div></div>
+    <div class="toast" id="toast"></div>
+    <div class="deck">
+      <div class="sep"></div>
       <button class="pause" id="pauseBtn" aria-label="Pausar">II</button>
+      <div class="nxl">Siguiente:</div>
+      <div class="nx" id="nx"></div>
+      <div class="hand" id="hand"></div>
+      <div class="drop" id="drop">1</div>
+      <div class="ebar"><div class="bar" id="bar"></div></div>
     </div>
-    <div class="stage" id="stage">
-      <canvas id="cv" aria-label="Arena de entrenamiento"></canvas>
-      <div class="toast" id="toast"></div>
-      <div class="ov" id="ov">
-        <div class="box">
-          <h2 id="ovT">Modo élite · 60 segundos</h2>
-          <p id="ovP">Coloca cada carta encima del objetivo amarillo. 1,3 s por carta y 1 s más por cada carta extra en las jugadas seguidas. Los números marcan el orden.</p>
-          <div class="sum" id="ovSum" hidden></div>
-          <button class="go" id="goBtn">Empezar</button>
-        </div>
+    <div class="ov" id="ov">
+      <div class="box">
+        <h2 id="ovT">Modo élite · 60 segundos</h2>
+        <p id="ovP">Coloca cada carta encima del objetivo amarillo. 1,3 s por carta y 1 s más por cada carta extra en las jugadas seguidas. Los números marcan el orden.</p>
+        <div class="sum" id="ovSum" hidden></div>
+        <button class="go" id="goBtn">Empezar</button>
+        <button class="fs" id="fsBtn" aria-label="Modo juego"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Pantalla completa</span></button>
       </div>
     </div>
-    <div class="prompt">
-      <div class="ptxt" id="pTxt">Hechizo a la tropa rival</div>
-      <div class="bar" id="bar"></div>
-    </div>
-    <div class="hand" id="hand"></div>
+   </div>
   </section>
   <aside class="side">
     <h2>Tu sesión</h2>
@@ -172,8 +184,8 @@ body.focus .card{height:auto}
 {
 const $=s=>document.querySelector(s);
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=180/16;x.fillStyle='#1e5c3d';x.fillRect(0,0,180,180);for(let r=0;r<16;r++)for(let k=0;k<16;k++)if((r+k)&1){x.fillStyle='#22663f';x.fillRect(k*u,r*u,u,u)}x.fillStyle='#2a6f9c';x.fillRect(0,7*u,180,2*u);x.fillStyle='#3d7fe0';x.fillRect(2*u,10.5*u,3.2*u,3.2*u);x.fillStyle='#d9534f';x.fillRect(10.8*u,2.3*u,3.2*u,3.2*u);x.strokeStyle='#ffd84a';x.lineWidth=u*.9;x.beginPath();x.arc(8*u,8*u,4.2*u,0,7);x.stroke();x.fillStyle='#ffd84a';x.beginPath();x.arc(8*u,8*u,1.1*u,0,7);x.fill();const l=document.getElementById('appIcon');if(l&&location.hostname.endsWith('github.io'))l.href=c.toDataURL('image/png')}catch(e){}
-const COLS=18,ROWS=30;
-const VER='v5';
+const COLS=18,ROWS=32,RIV=15,OWN=17,K=38.75/47.9;
+const VER='v6';
 const chkUpd=()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!running){let k='';try{k=sessionStorage.getItem('ec-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('ec-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})};
 const TY={
   tropa:{n:'Tropa',c:'#3d8bfd',i:'<path d="M19 3h2v2L10 16l-2-2z"/><path d="M6 13l5 5M4 20l3.5-3.5"/>'},
@@ -182,47 +194,47 @@ const TY={
 };
 const KEYS=Object.keys(TY),SR=2.5;
 const isSp=t=>t==='hechizo';
-const TOW=[{x:3.5,y:6.5,s:3,e:1},{x:14.5,y:6.5,s:3,e:1},{x:9,y:2.5,s:4,e:1,k:1},{x:3.5,y:23.5,s:3},{x:14.5,y:23.5,s:3},{x:9,y:27.5,s:4,k:1}];
+const TOW=[{x:3.5,y:6.5,s:3,e:1},{x:14.5,y:6.5,s:3,e:1},{x:9,y:3,s:4,e:1,k:1},{x:3.5,y:25.5,s:3},{x:14.5,y:25.5,s:3},{x:9,y:29,s:4,k:1}];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const inTower=(x,y,m)=>TOW.some(t=>Math.abs(x-t.x)<t.s/2+m&&Math.abs(y-t.y)<t.s/2+m);
 const iz=(L,f)=>f==='a'?(L?'izquierda':'derecha'):f==='o'?(L?'izquierdo':'derecho'):(L?'a la izquierda':'a la derecha');
 const P=(x,y)=>()=>({x,y});
 /* Colocaciones sacadas de las partidas (coordenadas del lado izquierdo; el derecho es su espejo) */
 const CAT=[
-  {t:'edificio',w:5,sym:1,txt:()=>'Edificio al centro, a 4 casillas del río',p:P(9,20)},
-  {t:'edificio',w:3,txt:L=>`Edificio al centro, 1 casilla a la ${iz(L,'a')} (atrae)`,p:P(8,20)},
-  {t:'edificio',w:2,sym:1,txt:()=>'Edificio al centro, 1 fila más atrás',p:P(9,21)},
-  {t:'edificio',w:1,txt:L=>`Edificio entre tu torre ${iz(L,'a')} y el rey`,p:P(6,23)},
-  {t:'tropa',w:2,txt:L=>`Rango detrás de tu torre ${iz(L,'a')}`,p:P(3.5,25.5)},
-  {t:'tropa',w:2,txt:L=>`Rango delante del rey, ${iz(L)}`,p:P(8.5,23.5)},
-  {t:'tropa',w:1,txt:L=>`Rango entre tu torre ${iz(L,'a')} y el rey`,p:P(6.5,23.5)},
-  {t:'tropa',w:2,txt:L=>`Mini tanque delante de tu torre ${iz(L,'a')}`,p:P(3.5,20.5)},
-  {t:'tropa',w:2,txt:L=>`Tropa al puente ${iz(L,'o')}`,p:P(3.5,16.5)},
-  {t:'tropa',w:1,txt:L=>`Tanque detrás del rey, esquina ${iz(L,'a')}`,p:P(6.5,29.5)},
-  {t:'tropa',w:2,txt:L=>`Ciclo encima de lo que cruza tu puente ${iz(L,'o')}`,p:P(3.5,18.5)},
-  {t:'tropa',w:2,txt:L=>`Ciclo al centro: desvía lo del carril ${iz(L,'o')}`,p:P(7.5,19.5)},
+  {t:'edificio',w:5,sym:1,txt:()=>'Edificio al centro, a 4 casillas del río',p:P(9,21)},
+  {t:'edificio',w:3,txt:L=>`Edificio al centro, 1 casilla a la ${iz(L,'a')} (atrae)`,p:P(8,21)},
+  {t:'edificio',w:2,sym:1,txt:()=>'Edificio al centro, 1 fila más atrás',p:P(9,22)},
+  {t:'edificio',w:1,txt:L=>`Edificio entre tu torre ${iz(L,'a')} y el rey`,p:P(6,25)},
+  {t:'tropa',w:2,txt:L=>`Rango detrás de tu torre ${iz(L,'a')}`,p:P(3.5,27.5)},
+  {t:'tropa',w:2,txt:L=>`Rango delante del rey, ${iz(L)}`,p:P(8.5,25.5)},
+  {t:'tropa',w:1,txt:L=>`Rango entre tu torre ${iz(L,'a')} y el rey`,p:P(6.5,25.5)},
+  {t:'tropa',w:2,txt:L=>`Mini tanque delante de tu torre ${iz(L,'a')}`,p:P(3.5,22.5)},
+  {t:'tropa',w:2,txt:L=>`Tropa al puente ${iz(L,'o')}`,p:P(3.5,17.5)},
+  {t:'tropa',w:1,txt:L=>`Tanque detrás del rey, esquina ${iz(L,'a')}`,p:P(6.5,31.5)},
+  {t:'tropa',w:2,txt:L=>`Ciclo encima de lo que cruza tu puente ${iz(L,'o')}`,p:P(3.5,19.5)},
+  {t:'tropa',w:2,txt:L=>`Ciclo al centro: desvía lo del carril ${iz(L,'o')}`,p:P(7.5,20.5)},
   {t:'hechizo',w:3,txt:L=>`Hechizo a la torre ${iz(L,'a')} rival`,p:P(3.5,6.5)},
   {t:'hechizo',w:3,mv:1,txt:L=>`Hechizo a la tropa rival, carril ${iz(L,'o')}`,p:P(3.5,9.5)},
-  {t:'hechizo',w:2,txt:L=>`Hechizo al grupo en el puente ${iz(L,'o')} rival`,p:P(3.5,12.5)},
-  {t:'hechizo',w:2,txt:L=>`Hechizo a lo que cruzó tu puente ${iz(L,'o')}`,p:P(3.5,17.5)},
-  {t:'hechizo',w:2,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.4)},
-  {t:'hechizo',w:1,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,3)},
-  {t:'hechizo',w:1,txt:L=>`Hechizo delante de tu torre ${iz(L,'a')}`,p:P(3.5,20.5)}
+  {t:'hechizo',w:2,txt:L=>`Hechizo al grupo en el puente ${iz(L,'o')} rival`,p:P(3.5,13.5)},
+  {t:'hechizo',w:2,txt:L=>`Hechizo a lo que cruzó tu puente ${iz(L,'o')}`,p:P(3.5,18.5)},
+  {t:'hechizo',w:2,txt:L=>`Hechizo a la torre ${iz(L,'a')} y al rey`,p:P(6.2,4.8)},
+  {t:'hechizo',w:1,txt:L=>`Hechizo al rango tras la torre ${iz(L,'a')} rival`,p:P(3.5,3.5)},
+  {t:'hechizo',w:1,txt:L=>`Hechizo delante de tu torre ${iz(L,'a')}`,p:P(3.5,22)}
 ];
 /* Jugadas seguidas (2 a 4 cartas). x>9 = el otro carril */
 const COMBO=[
-  {w:3,txt:L=>`Edificio al centro y contra por la ${iz(L,'a')}`,st:[['edificio',9,20,1],['tropa',3.5,16.5]]},
-  {w:2,txt:L=>`Ciclo al puente ${iz(L,'o')} y edificio al centro`,st:[['tropa',3.5,18.5],['edificio',9,20,1]]},
-  {w:2,txt:L=>`Mini tanque delante y rango detrás (${iz(L,'a')})`,st:[['tropa',3.5,20.5],['tropa',3.5,25.5]]},
-  {w:2,txt:L=>`Hechizo en tu puente ${iz(L,'o')} y entra por él`,st:[['hechizo',3.5,17.5],['tropa',3.5,16.5]]},
-  {w:2,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,16.5],['hechizo',3.5,6.5]]},
-  {w:2,txt:()=>'Split: tropa en los dos puentes',st:[['tropa',3.5,16.5],['tropa',14.5,16.5]]},
-  {w:2,txt:L=>`Tropa al puente y hechizo tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,16.5],['hechizo',3.5,3]]},
-  {w:2,txt:L=>`Edificio, hechizo y contra al otro lado`,st:[['edificio',8,20],['hechizo',3.5,17.5],['tropa',14.5,16.5]]},
-  {w:2,txt:L=>`Rango, hechizo y contra (${iz(L,'a')})`,st:[['tropa',8.5,23.5],['hechizo',3.5,17.5],['tropa',3.5,16.5]]},
-  {w:1.5,txt:L=>`Ciclo tras el rey, edificio y hechizo (${iz(L,'a')})`,st:[['tropa',6.5,29.5],['edificio',9,20,1],['hechizo',3.5,17.5]]},
-  {w:1.5,txt:L=>`Defensa completa y contra al otro lado`,st:[['edificio',8,20],['tropa',3.5,18.5],['hechizo',3.5,17.5],['tropa',14.5,16.5]]},
-  {w:1,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,16.5],['tropa',14.5,16.5],['hechizo',3.5,6.5],['hechizo',14.5,6.5]]}
+  {w:3,txt:L=>`Edificio al centro y contra por la ${iz(L,'a')}`,st:[['edificio',9,21,1],['tropa',3.5,17.5]]},
+  {w:2,txt:L=>`Ciclo al puente ${iz(L,'o')} y edificio al centro`,st:[['tropa',3.5,19.5],['edificio',9,21,1]]},
+  {w:2,txt:L=>`Mini tanque delante y rango detrás (${iz(L,'a')})`,st:[['tropa',3.5,22.5],['tropa',3.5,27.5]]},
+  {w:2,txt:L=>`Hechizo en tu puente ${iz(L,'o')} y entra por él`,st:[['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
+  {w:2,txt:L=>`Tropa al puente y hechizo a la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,6.5]]},
+  {w:2,txt:()=>'Split: tropa en los dos puentes',st:[['tropa',3.5,17.5],['tropa',14.5,17.5]]},
+  {w:2,txt:L=>`Tropa al puente y hechizo tras la torre (${iz(L,'a')})`,st:[['tropa',3.5,17.5],['hechizo',3.5,3.5]]},
+  {w:2,txt:L=>`Edificio, hechizo y contra al otro lado`,st:[['edificio',8,21],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
+  {w:2,txt:L=>`Rango, hechizo y contra (${iz(L,'a')})`,st:[['tropa',8.5,25.5],['hechizo',3.5,18.5],['tropa',3.5,17.5]]},
+  {w:1.5,txt:L=>`Ciclo tras el rey, edificio y hechizo (${iz(L,'a')})`,st:[['tropa',6.5,31.5],['edificio',9,21,1],['hechizo',3.5,18.5]]},
+  {w:1.5,txt:L=>`Defensa completa y contra al otro lado`,st:[['edificio',8,21],['tropa',3.5,19.5],['hechizo',3.5,18.5],['tropa',14.5,17.5]]},
+  {w:1,txt:()=>'Split y hechizo a las dos torres',st:[['tropa',3.5,17.5],['tropa',14.5,17.5],['hechizo',3.5,6.5],['hechizo',14.5,6.5]]}
 ];
 const mir=(q,L,sym)=>L||sym?q:{x:18-q.x,y:q.y};
 let bag=[];
@@ -246,8 +258,9 @@ resetStats();
 
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage'),handEl=$('#hand');
 let T=20;
-const fit=()=>{const r=stage.getBoundingClientRect();const w=Math.floor(Math.min(r.width,r.height*COLS/ROWS));if(w<=0)return;const h=Math.floor(w*ROWS/COLS),d=window.devicePixelRatio||1;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*d);cv.height=Math.round(h*d);T=w/COLS;ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0)};
-const ro=new ResizeObserver(fit);ro.observe(stage);
+let OX=0,OY=0,CW=1,CH=1,DPR=1;const game=$('#game');
+const fit=()=>{const r=game.getBoundingClientRect();if(r.width<=0||r.height<=0)return;const u=Math.min(r.width/920,r.height/2000);game.style.setProperty('--u',u+'px');const w=920*u,h=1650*u,d=window.devicePixelRatio||1;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*d);cv.height=Math.round(h*d);T=47.9*u;OX=28*u;OY=276*u;CW=w;CH=h;DPR=d};
+const ro=new ResizeObserver(fit);ro.observe(game);
 
 const extra=a=>{const m=KEYS.filter(k=>!a.includes(k));return m.length?m[ri(0,m.length-1)]:KEYS[ri(0,KEYS.length-1)]};
 const makeHand=ts=>{const a=[...new Set(ts)].slice(0,4);while(a.length<4)a.push(extra(a));for(let i=3;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -256,7 +269,7 @@ const renderSel=()=>handEl.querySelectorAll('.card').forEach((b,i)=>b.classList.
 const totLim=()=>cur?LIM1+LIMX*(cur.steps.length-1):LIM1;
 const spd=()=>2.2;
 
-function hint(){}
+function hint(){const n=cur?cur.steps.length:0,k=cur?cur.k:0,nt=cur&&!cur.done&&k+1<n?cur.steps[k+1].type:null;$('#nx').innerHTML=nt?`<svg viewBox="0 0 24 24" style="background:${TY[nt].c};border-radius:4px">${TY[nt].i}</svg>`:'';$('#drop').textContent=cur?Math.max(1,n-k):1}
 function setRound(sc){
   cur={sc,steps:sc.steps.map(s=>({...s,pos:{...s.pos}})),k:0,t0:gt,ts:gt,done:false};
   hand=makeHand(cur.steps.map(s=>s.type));sel=-1;fb=null;renderHand();
@@ -265,8 +278,8 @@ function setRound(sc){
 
 function snap(t,p){
   if(isSp(t))return{x:p.x,y:p.y};
-  if(t==='edificio'){const x=Math.min(17,Math.max(1,Math.round(p.x))),y=Math.round(p.y);return y>=17&&y<=29?{x,y}:null}
-  const fy=Math.floor(p.y);return fy>=16&&fy<=29?{x:Math.min(17,Math.max(0,Math.floor(p.x)))+.5,y:fy+.5}:null;
+  if(t==='edificio'){const x=Math.min(17,Math.max(1,Math.round(p.x))),y=Math.round(p.y);return y>=OWN+1&&y<=ROWS-1?{x,y}:null}
+  const fy=Math.floor(p.y);return fy>=OWN&&fy<=ROWS-1?{x:Math.min(17,Math.max(0,Math.floor(p.x)))+.5,y:fy+.5}:null;
 }
 const grade=(t,d)=>{const k=isSp(t)?[.45,1,1.6]:[.3,1,1.5];return d<=k[0]?'perf':d<=k[1]?'bien':d<=k[2]?'justo':'lejos'};
 function showToast(h){const tst=$('#toast');tst.innerHTML=h;tst.classList.add('on');clearTimeout(showToast.tm);showToast.tm=setTimeout(()=>tst.classList.remove('on'),900)}
@@ -300,7 +313,7 @@ function resolve(t,p,why,ci){
 }
 
 function place(i,p){const t=hand[i];sel=-1;renderSel();resolve(t,p,null,i)}
-function toTile(cx,cy){const r=cv.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;return{x:(cx-r.left)/T,y:(cy-r.top)/T}}
+function toTile(cx,cy){const r=cv.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;return{x:(cx-r.left-OX)/T,y:(cy-r.top-OY)/(T*K)}}
 const live=()=>running&&!paused&&cur&&!cur.done;
 
 handEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.card');if(!b||!live())return;e.preventDefault();drag={i:+b.dataset.i,x0:e.clientX,y0:e.clientY,mv:false,id:e.pointerId}});
@@ -311,26 +324,34 @@ cv.addEventListener('pointerdown',e=>{if(sel<0||!live())return;e.preventDefault(
 
 function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
 function shape(t,p,fill,stroke,lw){
-  ctx.lineWidth=lw;ctx.fillStyle=fill;ctx.strokeStyle=stroke;
-  if(isSp(t)){ctx.beginPath();ctx.arc(p.x*T,p.y*T,SR*T,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(p.x*T,p.y*T,.18*T,0,7);ctx.fillStyle=stroke;ctx.fill()}
-  else{const s=t==='edificio'?2:1;rr((p.x-s/2)*T,(p.y-s/2)*T,s*T,s*T,3);ctx.fill();ctx.stroke()}
+  if(isSp(t)){ctx.beginPath();ctx.arc(p.x*T,p.y*T,SR*T,0,7)}else{const s=t==='edificio'?2:1;rr((p.x-s/2)*T,(p.y-s/2)*T,s*T,s*T,3)}
+  ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw+2.5;ctx.strokeStyle='rgba(20,20,30,.55)';ctx.stroke();ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke();
+  if(isSp(t)){ctx.beginPath();ctx.arc(p.x*T,p.y*T,.2*T,0,7);ctx.fillStyle=stroke;ctx.fill()}
 }
+function lane(x0,y0,x1,y1,c,e){ctx.fillStyle=e;ctx.fillRect(x0*T-2,y0*T-2,(x1-x0)*T+4,(y1-y0)*T+4);ctx.fillStyle=c;ctx.fillRect(x0*T,y0*T,(x1-x0)*T,(y1-y0)*T)}
 function draw(now){
-  const W=COLS*T,H=ROWS*T;ctx.clearRect(0,0,W,H);
-  for(let r=0;r<ROWS;r++){if(r===14||r===15)continue;for(let c=0;c<COLS;c++){ctx.fillStyle=(r+c)&1?'#1e5c3d':'#22663f';ctx.fillRect(c*T,r*T,T+.6,T+.6)}}
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle='#1d2331';ctx.fillRect(0,0,CW,CH);
+  const AW=COLS*T,AH=ROWS*T*K;
+  ctx.fillStyle='#3a4256';ctx.fillRect(0,OY-.9*T,CW,AH+1.8*T);
+  ctx.fillStyle='#8e96ab';rr(OX-.35*T,OY-.35*T,AW+.7*T,AH+.7*T,.4*T);ctx.fill();
+  ctx.setTransform(DPR,0,0,DPR*K,DPR*OX,DPR*OY);
+  const W=AW,H=ROWS*T;
+  for(let r=0;r<ROWS;r++){if(r===RIV||r===RIV+1)continue;for(let c=0;c<COLS;c++){ctx.fillStyle=(r+c)&1?'#e7dcdd':'#efe6e7';ctx.fillRect(c*T,r*T,T+.6,T+.6)}}
+  ctx.strokeStyle='rgba(120,100,104,.18)';ctx.lineWidth=1;ctx.beginPath();for(let c=1;c<COLS;c++){ctx.moveTo(c*T,0);ctx.lineTo(c*T,H)}for(let r=1;r<ROWS;r++){ctx.moveTo(0,r*T);ctx.lineTo(W,r*T)}ctx.stroke();
+  for(const bx of[3.5,14.5]){lane(bx-.6,6.5,bx+.6,RIV,'#f39aa6','#e0606f');lane(bx-.6,OWN,bx+.6,25.5,'#86b6ee','#4f8bdc')}
+  lane(3.5,2.3,14.5,4.2,'#f39aa6','#e0606f');lane(3.5,27.6,14.5,29.6,'#86b6ee','#4f8bdc');
   const act=drag?hand[drag.i]:sel>=0?hand[sel]:null;
-  if(act&&!isSp(act)){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,W,14*T);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(0,16*T,W,14*T)}
-  ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.5;ctx.setLineDash([T*.4,T*.3]);ctx.beginPath();ctx.moveTo(0,14*T);ctx.lineTo(W,14*T);ctx.moveTo(0,16*T);ctx.lineTo(W,16*T);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#2a6f9c';ctx.fillRect(0,14*T,W,2*T);
-  ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.2;
-  for(let i=0;i<COLS;i+=2){const o=((now/900)%2)*T;ctx.beginPath();ctx.arc(i*T+o,14.8*T,T*.35,Math.PI*1.1,Math.PI*1.9);ctx.stroke();ctx.beginPath();ctx.arc(i*T+T-o,15.5*T,T*.35,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
-  for(const bx of[3,14]){ctx.fillStyle='rgba(0,0,0,.25)';rr(bx*T-.12*T,13.85*T,1.24*T,2.5*T,4);ctx.fill();ctx.fillStyle='#a07a52';rr(bx*T-.15*T,13.7*T,1.3*T,2.6*T,4);ctx.fill();ctx.strokeStyle='rgba(60,35,15,.45)';ctx.lineWidth=1;for(let k=1;k<5;k++){ctx.beginPath();ctx.moveTo(bx*T-.1*T,(13.7+k*.52)*T);ctx.lineTo(bx*T+1.1*T,(13.7+k*.52)*T);ctx.stroke()}}
+  if(act&&!isSp(act)){ctx.fillStyle='rgba(230,40,50,.22)';ctx.fillRect(0,0,W,OWN*T)}
+  ctx.fillStyle='#4a5163';ctx.fillRect(0,RIV*T,W,2*T);ctx.fillStyle='#2e3342';ctx.fillRect(0,(RIV+.25)*T,W,.55*T);ctx.fillStyle='#c9763f';ctx.fillRect(0,(RIV+.95)*T,W,.55*T);ctx.fillStyle='#2e3342';ctx.fillRect(0,(RIV+1.6)*T,W,.25*T);
+  for(const bx of[3.5,14.5]){ctx.fillStyle='#7d8496';rr((bx-1.45)*T,(RIV-.2)*T,.75*T,2.4*T,4);ctx.fill();rr((bx+.7)*T,(RIV-.2)*T,.75*T,2.4*T,4);ctx.fill();ctx.fillStyle='#e7dcdd';ctx.fillRect((bx-.7)*T,(RIV-.1)*T,1.4*T,2.2*T);ctx.strokeStyle='rgba(120,100,104,.35)';ctx.lineWidth=1;for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo((bx-.7)*T,(RIV-.1+k*.55)*T);ctx.lineTo((bx+.7)*T,(RIV-.1+k*.55)*T);ctx.stroke()}}
   for(const t of TOW){
-    const x0=(t.x-t.s/2)*T,y0=(t.y-t.s/2)*T,s=t.s*T,base=t.e?'#d9534f':'#3d7fe0',lite=t.e?'#f08a80':'#7fb0ff';
-    ctx.fillStyle='rgba(0,0,0,.3)';rr(x0+3,y0+4,s,s,6);ctx.fill();
-    ctx.fillStyle=base;rr(x0,y0,s,s,6);ctx.fill();
-    ctx.fillStyle=lite;rr(x0+s*.18,y0+s*.18,s*.64,s*.64,4);ctx.fill();
-    ctx.fillStyle=base;rr(x0+s*.32,y0+s*.32,s*.36,s*.36,3);ctx.fill();
+    const x0=(t.x-t.s/2)*T,y0=(t.y-t.s/2)*T,s=t.s*T,base=t.e?'#d9434f':'#2f74dc',lite=t.e?'#f2858c':'#79acf5';
+    ctx.fillStyle='rgba(0,0,0,.28)';rr(x0+3,y0+6,s,s,6);ctx.fill();
+    ctx.fillStyle='#7f879c';rr(x0,y0,s,s,6);ctx.fill();
+    ctx.fillStyle=base;rr(x0+s*.1,y0+s*.1,s*.8,s*.8,5);ctx.fill();
+    ctx.fillStyle=lite;rr(x0+s*.24,y0+s*.24,s*.52,s*.52,4);ctx.fill();
+    ctx.fillStyle=base;rr(x0+s*.36,y0+s*.36,s*.28,s*.28,3);ctx.fill();
     if(t.k){ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(t.x*T,t.y*T,s*.1,0,7);ctx.fill()}
   }
   if(cur){
@@ -340,7 +361,7 @@ function draw(now){
       if(!cur.done&&j===cur.k)shape(st.type,st.pos,`rgba(255,216,74,${.14+.12*pulse})`,'#ffd84a',2+2*pulse);
       else if(!st.done){ctx.setLineDash([5,5]);shape(st.type,st.pos,'rgba(255,216,74,.06)','rgba(255,216,74,.65)',1.5);ctx.setLineDash([])}
       else shape(st.type,st.pos,'rgba(255,216,74,.12)','#ffd84a',2);
-      if(n>1){ctx.fillStyle='#ffd84a';ctx.font=`800 ${Math.round(T*.85)}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(j+1,st.pos.x*T,(st.pos.y-(isSp(st.type)?.9:st.type==='edificio'?1.6:1.1))*T)}
+      if(n>1){ctx.fillStyle='#ffd84a';ctx.font=`800 ${Math.round(T*.95)}px Rubik,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='rgba(20,20,30,.75)';ctx.strokeText(j+1,st.pos.x*T,(st.pos.y-(isSp(st.type)?.9:st.type==='edificio'?1.6:1.1))*T);ctx.fillText(j+1,st.pos.x*T,(st.pos.y-(isSp(st.type)?.9:st.type==='edificio'?1.6:1.1))*T)}
       if(st.done&&st.drop){shape(st.type,st.drop,TY[st.type].c+'66',TY[st.type].c,2.5);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(st.drop.x*T,st.drop.y*T);ctx.lineTo(st.pos.x*T,st.pos.y*T);ctx.stroke();ctx.setLineDash([])}
       else if(st.done&&st.raw){ctx.strokeStyle='#ff6b5e';ctx.lineWidth=3;const x=st.raw.x*T,y=st.raw.y*T,k=.4*T;ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke()}
     });
@@ -354,11 +375,11 @@ function tick(now){
   if(running&&!paused){
     gt+=dt;
     left-=dt;if(left<=0){left=0;finish()}
-    if(cur&&!cur.done){for(const st of cur.steps)if(st.mv&&!st.done)st.pos.y=Math.min(21,st.pos.y+spd()*dt);if(gt-cur.t0>=totLim())resolve(null,null,'tiempo')}
+    if(cur&&!cur.done){for(const st of cur.steps)if(st.mv&&!st.done)st.pos.y=Math.min(22,st.pos.y+spd()*dt);if(gt-cur.t0>=totLim())resolve(null,null,'tiempo')}
     else if(cur&&cur.done&&gt>=nextAt&&running)setRound(pickScen());
     const el=cur&&!cur.done?gt-cur.t0:totLim();
     $('#bar').style.width=Math.max(0,100*(1-el/totLim()))+'%';
-    $('#cTime').textContent=Math.ceil(left);
+    const sl=Math.ceil(left);$('#cTime').textContent=Math.floor(sl/60)+':'+String(sl%60).padStart(2,'0');
   }
   draw(now);requestAnimationFrame(tick);
 }
@@ -393,7 +414,7 @@ function togglePause(){
 }
 $('#pauseBtn').addEventListener('click',togglePause);
 const fsBtn=$('#fsBtn');
-const setFocus=on=>{document.body.classList.toggle('focus',on);fsBtn.setAttribute('aria-label',on?'Salir del modo juego':'Modo juego');fsBtn.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');try{localStorage.setItem('ec-focus',on?'1':'0')}catch(e){}scrollTo(0,0);fit()};
+const setFocus=on=>{document.body.classList.toggle('focus',on);const fsl=fsBtn.querySelector('span');if(fsl)fsl.textContent=on?'Salir de pantalla completa':'Pantalla completa';fsBtn.setAttribute('aria-label',on?'Salir del modo juego':'Modo juego');fsBtn.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');try{localStorage.setItem('ec-focus',on?'1':'0')}catch(e){}scrollTo(0,0);fit()};
 fsBtn.addEventListener('click',()=>{const on=!document.body.classList.contains('focus');setFocus(on);const de=document.documentElement;try{if(on&&de.requestFullscreen)de.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}});
 try{if(localStorage.getItem('ec-focus')==='1')setFocus(true)}catch(e){}
 try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)setFocus(true)}catch(e){}
@@ -402,7 +423,7 @@ $('#goBtn').addEventListener('click',start);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '){e.preventDefault();if(running)togglePause();else start()}else if(/^[1-4]$/.test(e.key)&&live()){sel=+e.key-1;renderSel()}});
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
-const boot=()=>{chkUpd();setRound({txt:'Edificio al centro y contra por la izquierda',steps:[{type:'edificio',pos:{x:9,y:20}},{type:'tropa',pos:{x:3.5,y:16.5}}]});upd();fit();requestAnimationFrame(tick)};
+const boot=()=>{chkUpd();setRound({txt:'Edificio al centro y contra por la izquierda',steps:[{type:'edificio',pos:{x:9,y:21}},{type:'tropa',pos:{x:3.5,y:17.5}}]});upd();fit();requestAnimationFrame(tick)};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
