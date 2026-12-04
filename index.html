@@ -185,6 +185,7 @@ body.focus .app{display:block;height:100%}
       <li><b>Tropa</b> y <b>estructura</b> solo cuentan como perfecto si caen en la casilla exacta. El <b>hechizo</b> es una bola de fuego de 2,5 casillas de radio.</li>
       <li>La tropa pegada a una torre rival simula un Minero: en ese caso se puede soltar al otro lado del río.</li>
       <li>Los objetivos recorren todo el campo, con más peso en la izquierda, las esquinas y las torres rivales. Las zonas donde fallas más salen más.</li>
+      <li>Las estructuras solo salen donde se defienden de verdad: en el centro, junto a tu torre o en su esquina hacia el rey. Los hechizos van a las torres rivales, a sus apoyos y a lo que cruza hacia tu torre.</li>
       <li>Si aciertas seguido, el tiempo por carta baja (hasta 0,8 s); si fallas, sube un poco.</li>
     </ul>
   </aside>
@@ -194,7 +195,7 @@ body.focus .app{display:block;height:100%}
 const $=s=>document.querySelector(s);
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=180/16;x.fillStyle='#1e5c3d';x.fillRect(0,0,180,180);for(let r=0;r<16;r++)for(let k=0;k<16;k++)if((r+k)&1){x.fillStyle='#22663f';x.fillRect(k*u,r*u,u,u)}x.fillStyle='#2a6f9c';x.fillRect(0,7*u,180,2*u);x.fillStyle='#3d7fe0';x.fillRect(2*u,10.5*u,3.2*u,3.2*u);x.fillStyle='#d9534f';x.fillRect(10.8*u,2.3*u,3.2*u,3.2*u);x.strokeStyle='#ffd84a';x.lineWidth=u*.9;x.beginPath();x.arc(8*u,8*u,4.2*u,0,7);x.stroke();x.fillStyle='#ffd84a';x.beginPath();x.arc(8*u,8*u,1.1*u,0,7);x.fill();const l=document.getElementById('appIcon');if(l&&location.hostname.endsWith('github.io'))l.href=c.toDataURL('image/png')}catch(e){}
 const COLS=18,ROWS=32,RIV=15,OWN=17,K=38.75/47.9;
-const VER='vel-1';
+const VER='vel-2';
 const chkUpd=()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!running){let k='';try{k=sessionStorage.getItem('ec-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('ec-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})};
 /* ===== Entrenador de velocidad y precisión: tropa, estructura y hechizo ===== */
 const TY={
@@ -215,12 +216,38 @@ const isEdge=(x,y)=>x<=1.5||x>=16.5||y<=1.5||y>=30||(y>=13.5&&y<=18);
 const isCorner=(x,y)=>(x<=2.5||x>=15.5)&&(y<=2.5||y>=29.5||(y>=13.5&&y<=18.5));
 /* Todos los objetivos posibles (m = junto a una torre rival, como un Minero) */
 const ALL=[],add=(t,x,y,m)=>ALL.push({t,x,y,z:zoneOf(x,y),e:isEdge(x,y),m:!!m});
-for(let y=OWN;y<ROWS;y++)for(let x=0;x<COLS;x++){const px=x+.5,py=y+.5;if(!inTow(px,py,0))add('tropa',px,py)}
+const both=(t,x,y,m)=>{add(t,x,y,m);if(Math.abs(x-9)>.01)add(t,18-x,y,m)};
+/* Posiciones de partida real, escritas para la izquierda (la derecha es su espejo) */
+const TROOP=[
+  [3.5,17.5],[2.5,17.5],[4.5,17.5],[3.5,18.5],[2.5,18.5],[4.5,18.5],[3.5,19.5],[5.5,18.5], // puente y cerca del puente
+  [8.5,20.5],[7.5,20.5],[8.5,21.5],[7.5,21.5],[8.5,22.5],[6.5,20.5],[8.5,19.5],             // centro: distraer o atraer
+  [5.5,23.5],[5.5,24.5],[5.5,25.5],[5.5,26.5],[6.5,24.5],                                   // pegado a tu torre, por dentro
+  [1.5,23.5],[1.5,24.5],[1.5,25.5],[0.5,25.5],[1.5,26.5],                                   // pegado a tu torre, por fuera
+  [3.5,22.5],[2.5,22.5],[4.5,22.5],[3.5,23.5],                                              // delante de tu torre
+  [3.5,27.5],[2.5,27.5],[4.5,27.5],[3.5,28.5],                                              // detrás de tu torre
+  [0.5,31.5],[1.5,31.5],[0.5,30.5],[2.5,31.5],[0.5,28.5],[0.5,17.5],[0.5,18.5],[1.5,17.5],  // esquinas
+  [6.5,27.5],[6.5,28.5],[6.5,29.5],[6.5,30.5],[6.5,31.5],[7.5,31.5],[8.5,31.5]              // junto al rey y detrás
+];
+const BLDG=[
+  [9,21],[9,22],[9,20],[9,23],[8,21],[8,22],[7,21],[7,22],[8,23], // centro, a unas 4 casillas del río
+  [6,22],[6,23],[5,22],                                           // un poco a la derecha de tu torre
+  [2,22],[3,22],[1,22],                                           // un poco a la izquierda de tu torre
+  [4,21],[3,21],                                                  // delante de tu torre
+  [6,24],[6,25]                                                   // esquina de la torre hacia el rey
+];
+const SPELL=[
+  [3.5,6.5,1],[3.5,6.5,1],[3.5,6.5,1],[4,7,1],[3.5,7.5,1],[3,6,1],         // torre rival
+  [6.2,4.8,1],[5.8,5.4,1],                                                 // torre y rey
+  [3.5,3.5],[2.5,2.5],[1.5,1.5],[4.5,2.5],[5.5,1.5],[1.5,4.5],             // apoyo y recolector detrás de la torre
+  [3.5,9.5],[3.5,10.5],[4.5,9],[3.5,11.5],[3.5,12.5],[2.5,13],[4.5,13],    // delante de la torre rival y su puente
+  [7.5,9.5],[9,10],[9,11.5],[7,11],                                        // centro rival
+  [3.5,17.5],[3.5,18.5],[3.5,19.5],[4.5,19.5],[2.5,19],[3.5,20.5],[3.5,21.5],[5,21],[4.5,22], // lo que cruza hacia tu torre
+  [7,20],[9,19.5],[8,21.5]                                                 // apoyo en tu centro
+];
+for(const[x,y]of TROOP)both('tropa',x,y);
 for(const t of TOW)if(t.e){const r=t.s/2;for(let y=Math.floor(t.y-r-1);y<Math.ceil(t.y+r+1);y++)for(let x=Math.floor(t.x-r-1);x<Math.ceil(t.x+r+1);x++){const px=x+.5,py=y+.5;if(px<0||px>COLS||py<0||py>RIV||inTow(px,py,0))continue;add('tropa',px,py,1)}}
-for(let y=OWN+1;y<ROWS;y++)for(let x=1;x<COLS;x++)if(!bOver(x,y))add('edificio',x,y);
-for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)add('hechizo',x+.5,y+.5);
-for(const t of TOW)if(t.e)for(let k=0;k<6;k++)add('hechizo',t.x,t.y,1);
-for(let k=0;k<3;k++){add('hechizo',6.2,4.8,1);add('hechizo',11.8,4.8,1)}
+for(const[x,y]of BLDG)both('edificio',x,y);
+for(const[x,y,m]of SPELL)both('hechizo',x,y,m);
 const MODES={
   todo:{n:'Todo el campo',f:()=>true,d:'Objetivos por todo el campo: esquinas, centro, puentes y pegados a las torres rivales. Rápido y exacto.'},
   izq:{n:'Izquierda',f:a=>a.x<9||isCorner(a.x,a.y),d:'Tu lado izquierdo y las cuatro esquinas.'},
@@ -230,7 +257,7 @@ const uniq=f=>new Set(ALL.filter(f).map(a=>a.t+a.x+','+a.y)).size;
 let mode='todo',dur=60;
 try{const m=localStorage.getItem('ec-velmode');if(MODES[m])mode=m;const d=localStorage.getItem('ec-veldur');if(d!==null&&[60,180,0].includes(+d))dur=+d}catch(e){}
 let ZP={};try{ZP=JSON.parse(localStorage.getItem('ec-zp')||'{}')}catch(e){ZP={}}
-const TW={tropa:45,edificio:30,hechizo:25},COLW=[2.2,1.2,1];
+const TW={tropa:40,edificio:60,hechizo:25},COLW=[2.2,1.2,1];
 let POOL=null,zbag=[],prev=null,lastZ=-1;
 const weak=z=>{const q=ZP[mode+z];return!q||q.n<4?1:1+Math.min(1.5,1.5*(1-q.p/q.n))};
 function pickTarget(){
