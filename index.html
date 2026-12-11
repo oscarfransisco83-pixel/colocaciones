@@ -186,7 +186,7 @@ body.focus .app{display:block;height:100%}
       <li>Las estructuras van siempre al centro o un poco a un lado, en las colocaciones clásicas 4-3, 4-2, 3-3, 5-2… (casillas libres desde el río y desde tu torre).</li>
       <li>Tropa y estructura solo cuentan como perfecto en la casilla exacta. El hechizo es de 2,5 casillas de radio y nunca va detrás de tu torre.</li>
       <li>El contorno blanco tenue es el siguiente paso del patrón. Las zonas y el carril donde fallas más salen más.</li>
-      <li>Si aciertas seguido, el tiempo por carta baja (hasta 0,8 s); si fallas, sube un poco.</li>
+      <li>Sin límite de tiempo por carta: tú marcas el ritmo. Cuanto más rápido aciertas, más puntos.</li>
     </ul>
   </aside>
 </div>
@@ -195,7 +195,7 @@ body.focus .app{display:block;height:100%}
 const $=s=>document.querySelector(s);
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=180/16;x.fillStyle='#1e5c3d';x.fillRect(0,0,180,180);for(let r=0;r<16;r++)for(let k=0;k<16;k++)if((r+k)&1){x.fillStyle='#22663f';x.fillRect(k*u,r*u,u,u)}x.fillStyle='#2a6f9c';x.fillRect(0,7*u,180,2*u);x.fillStyle='#3d7fe0';x.fillRect(2*u,10.5*u,3.2*u,3.2*u);x.fillStyle='#d9534f';x.fillRect(10.8*u,2.3*u,3.2*u,3.2*u);x.strokeStyle='#ffd84a';x.lineWidth=u*.9;x.beginPath();x.arc(8*u,8*u,4.2*u,0,7);x.stroke();x.fillStyle='#ffd84a';x.beginPath();x.arc(8*u,8*u,1.1*u,0,7);x.fill();const l=document.getElementById('appIcon');if(l&&location.hostname.endsWith('github.io'))l.href=c.toDataURL('image/png')}catch(e){}
 const COLS=18,ROWS=32,RIV=15,OWN=17,K=38.75/47.9;
-const VER='vel-7';
+const VER='vel-8';
 const chkUpd=()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!running){let k='';try{k=sessionStorage.getItem('ec-upd')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('ec-upd',m[1])}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{})};
 /* ===== Entrenador de velocidad y precisión: tropa, estructura y hechizo ===== */
 const TY={
@@ -532,8 +532,8 @@ function tick(now){
   if(running&&!paused){
     gt+=dt;
     if(dur){left-=dt;if(left<=0){left=0;finish()}}
-    if(running){if(cur&&!cur.done){if(gt-cur.t0>=LIM)resolve(null,null,'tiempo')}else if(gt>=nextAt)newTarget()}
-    const el=cur&&!cur.done?gt-cur.t0:LIM,bw=Math.round(Math.max(0,200*(1-el/LIM)))/2;
+    if(running&&!(cur&&!cur.done)&&gt>=nextAt)newTarget(); // sin límite de tiempo: la carta espera a que la tires
+    const el=cur&&!cur.done?gt-cur.t0:LIM,bw=100;
     if(bw!==lastBar){lastBar=bw;$('#bar').style.width=bw+'%'}
     const sl=Math.ceil(left),clk=dur?Math.floor(sl/60)+':'+String(sl%60).padStart(2,'0'):'∞';
     if(clk!==lastClk){lastClk=clk;$('#cTime').textContent=clk}
